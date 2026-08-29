@@ -1,107 +1,161 @@
 import sqlite3
 
-connection = sqlite3.connect("Supermarket.db")
-cursor = connection.cursor()
+connection =sqlite3.connect("Inventor.db")
+cursor  = connection.cursor()
 
 cursor.execute("PRAGMA foreign_keys = ON;")
 
+cursor.execute("""DROP TABLE IF EXISTS Products""")
+cursor.execute("""DROP TABLE IF EXISTS Suppliers""")
+
 cursor.execute("""
-    CREATE TABLE IF NOT EXISTS Suppliers (
+    CREATE TABLE IF NOT EXISTS Suppliers(
         SupplierID INTEGER PRIMARY KEY AUTOINCREMENT,
         SupplierName TEXT NOT NULL,
-        PhoneNumber TEXT UNIQUE NOT NULL
-    )
-""")
+        PhoneNumber TEXT NOT NULL );
+ """)
+print("---Insert at least 8 suppliers.---")
 
 cursor.execute("""
-    CREATE TABLE IF NOT EXISTS Products (
+    CREATE TABLE IF NOT EXISTS Products(
         ProductID INTEGER PRIMARY KEY AUTOINCREMENT,
         ProductName TEXT NOT NULL,
-        Quantity INTEGER NOT NULL,
+        Quantity  INTEGER NOT NULL,
         SupplierID INTEGER,
-        FOREIGN KEY (SupplierID) REFERENCES Suppliers(SupplierID)
-    )
+
+        FOREIGN KEY(SupplierID) REFERENCES Suppliers(SupplierID) );
 """)
-connection.commit()
 
-suppliers_data = [
-    ("ABC Foods", "08011112222"),
-    ("Global Imports", "08022223333"),
-    ("Fresh Farms", "08033334444"),
-    ("Mega Logistics", "08044445555"),
-    ("Prime Distributors", "08055556666"),
-    ("Supreme Goods", "08066667777"),
-    ("City Wide Supplies", "08077778888"),
-    ("Apex Trading", "08088889999")
+print("---Insert at least 8 suppliers.---")
+
+retailers = [
+    ('Ade', '070656'),
+    ('Felix', '097389'),
+    ('Mofe', '078456'),
+    ('Olamide', '098763'),
+    ('Bayo', '089356'),
+    ('Barry', '081712'),
+    ('West', '093454'),
+    ('Obaloluwa','091456')
 ]
-cursor.executemany("INSERT OR IGNORE INTO Suppliers (SupplierName, PhoneNumber) VALUES (?, ?)", suppliers_data)
+cursor.executemany("""
+    INSERT OR IGNORE INTO Suppliers(SupplierName, PhoneNumber)
+    VALUES(?,?)
+    """,retailers)  
 
-products_data = [
-    ("Rice", 50, 1),
-    ("Beans", 15, 1),
-    ("Garri", 30, 3),
-    ("Yams", 10, 3),
-    ("Tomatoes", 25, 3),
-    ("Pasta", 40, 2),
-    ("Noodles", 60, 2),
-    ("Vegetable Oil", 18, 5),
-    ("Sugar", 22, 5),
-    ("Salt", 55, 6),
-    ("Milk", 12, 4),
-    ("Milo", 19, 4),
-    ("Juice", 35, 7),
-    ("Biscuit", 80, 8),
-    ("Soap", 45, 8)
+print("---Insert at least 15 products.---")
+
+produce = [
+    ('Milo', '10', 1),
+    ('Peak', '12', 2),
+    ('Cadbury', '14', 3),
+    ('TC', '16', 2),
+    ('Oreos', '18', 1),
+    ('Phocus','20', 2),
+    ('Kuls', '22',  3),
+    ('Gars', '24', 2),
+    ('Sugs', '26', 3),
+    ('Sausage', '28', 4),
+    ('Buns', '30', 5),
+    ('Cinnamon', '30', 6),
+    ('Doughnut', '32', 7),
+    ('Suya', '34', 8),
+    ('Noodles', '36', 6) 
 ]
-cursor.executemany("INSERT OR IGNORE INTO Products (ProductName, Quantity, SupplierID) VALUES (?, ?, ?)", products_data)
-connection.commit()
+cursor.executemany("""
+    INSERT OR IGNORE INTO Products(ProductName, Quantity, SupplierID)
+    VALUES(?,?,?)
+    """,produce) 
 
-cursor.execute("SELECT * FROM Suppliers")
-for row in cursor.fetchall():
-    print(f"Supplier ID: {row[0]} | Name: {row[1]} | Phone: {row[2]}")
-
-cursor.execute("SELECT * FROM Products")
-for row in cursor.fetchall():
-    print(f"Product ID: {row[0]} | Item: {row[1]} | Quantity: {row[2]} | Supplier ID: {row[3]}")
-
-cursor.execute("SELECT ProductName, Quantity FROM Products WHERE Quantity > 20")
-for row in cursor.fetchall():
-    print(f"Item: {row[0]} has a quantity of {row[1]}")
+print("---Display every supplier.---")
 
 cursor.execute("""
-    SELECT Products.ProductName, Suppliers.SupplierName 
-    FROM Products 
-    INNER JOIN Suppliers ON Products.SupplierID = Suppliers.SupplierID
-""")
+    SELECT * FROM Suppliers
+    """)
+
 for row in cursor.fetchall():
-    print(f"{row[0]} is supplied by {row[1]}.")
+    print(f" 'SupplierID:' {row[0]} | 'SuppliersName:' {row[1]} | 'PhoneNumber:' {row[2]}")
+print()
 
-try:
-    cursor.execute("ALTER TABLE Products ADD COLUMN UnitPrice REAL DEFAULT 0.0")
-    connection.commit()
-except sqlite3.OperationalError:
-    pass
+print("---Display every product.---")
 
-try:
-    cursor.execute("ALTER TABLE Products RENAME COLUMN ProductName TO ItemName")
-    connection.commit()
-except sqlite3.OperationalError:
-    pass
+cursor.execute("""
+    SELECT * FROM Products
+    """)
 
-cursor.execute("UPDATE Products SET UnitPrice = 1500.0")
+for row in cursor.fetchall():
+    print(f" 'ProductsID:' {row[0]} | 'Products:' {row[1]} | 'Quantity:' {row[2]} | 'SupplierID:' {row[3]}")
+print()
+print("---Display products whose quantity is greater than 20.---")
+
+cursor.execute("""
+    SELECT ProductName, Quantity
+    FROM Products
+    WHERE Quantity > 20;
+    
+    """)
+for row in cursor.fetchall():
+    print(f"Products {row[0]} ~ Quantity {row[1]}")
+print()
+print("---Use an INNER JOIN to display like: 'Rice is supplied by ABC Foods.'---")
+
+cursor.execute("""
+    SELECT Products.ProductName || ' is  supplied by ' || Suppliers.SupplierName || '.'
+    FROM PRODUCTS
+    INNER JOIN Suppliers ON Products.SupplierID = Suppliers.SupplierID;
+""")
+
+for row in cursor.fetchall():
+    print(row[0])
+print()
+
+# H. Add a new column called UnitPrice to Products.
+
+cursor.execute("""
+    ALTER TABLE Products ADD COLUMN UnitPrice INTEGER 
+""")
+
+# I.Rename ProductName to ItemName.
+
+cursor.execute("""
+    ALTER TABLE Products RENAME COLUMN ProductName TO ItemName
+""")
+
+# J. Update the prices of all products at once.
+
+cursor.execute("""
+    UPDATE Products SET UnitPrice  = 25;   
+""")
+
+print("---Calculate the Revenue generated for the supermarket---")
+
+cursor.execute("""SELECT(SUM(Quantity * UnitPrice)) FROM Products""")
+rev_gen = cursor.fetchone()[0]
+print(f"Amount of revenue generated is {rev_gen}")
+
+print()
+
+# L . Delete one product.
+
+cursor.execute("""
+    DELETE FROM Products
+    WHERE ItemName = 'Milo';
+""")
+
+print("---Print the total number of products.---")
+
+cursor.execute("""SELECT COUNT(*) FROM Products""")
+total_prod = cursor.fetchone()[0]
+print(f"Total numnber of Products is {total_prod} ")
+
+print()
+print("---Print the total number of suppliers.---")
+
+cursor.execute("""SELECT COUNT(*) FROM Suppliers""")
+total_sups = cursor.fetchone()[0]
+print(f"Total numnber of Suppliers is {total_sups} ")
+print()
 connection.commit()
-
-cursor.execute("SELECT SUM(Quantity * UnitPrice) FROM Products")
-total_revenue = cursor.fetchone()[0]
-print(f"Total Potential Revenue: ₦{total_revenue:,.2f}")
-
-cursor.execute("DELETE FROM Products WHERE ItemName = 'Soap'")
-connection.commit()
-
-cursor.execute("SELECT COUNT(*) FROM Products")
-print(f"Total products: {cursor.fetchone()[0]}")
-
-cursor.execute("SELECT COUNT(*) FROM Suppliers")
-print(f"Total suppliers: {cursor.fetchone()[0]}")
-
 connection.close()
+
+print("Successful")

@@ -1,6 +1,6 @@
 import sqlite3
 
-connection = sqlite3.connect("Boutique.db")
+connection = sqlite3.connect("Bouth.db")
 cursor = connection.cursor()
 
 
